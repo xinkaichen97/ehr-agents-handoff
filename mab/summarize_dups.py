@@ -12,13 +12,14 @@ import statistics
 import sys
 from pathlib import Path
 
-RATES = {"haiku": (0.10, 0.50), "sonnet": (2.0, 10.0), "opus": (4.0, 20.0)}
+sys.path.insert(0, str(Path(__file__).parent))
+from pricing import usage_cost  # noqa: E402
+
 ARMS = ["none", "policy", "policy_rb", "gate_rb", "auditor_h", "auditor_rb_h", "auditor", "auditor_rb"]
 
 
 def cost(usage: dict, model: str | None) -> float:
-    rate = next((r for k, r in RATES.items() if k in (model or "")), (0.0, 0.0))
-    return (usage.get("input_tokens", 0) * rate[0] + usage.get("output_tokens", 0) * rate[1]) / 1e6
+    return usage_cost(model, usage)
 
 
 def main() -> int:

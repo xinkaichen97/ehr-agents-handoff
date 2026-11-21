@@ -48,6 +48,9 @@ import anthropic
 import openai
 from dotenv import load_dotenv
 
+sys.path.insert(0, str(Path(__file__).parent))
+from pricing import LONG_PROMPT, USAGE_KEYS, usage_cost  # noqa: E402,F401
+
 # A local clone of https://github.com/stanfordmlgroup/MedAgentBench (default: next to this repository).
 MAB = Path(os.environ.get("MEDAGENTBENCH_DIR", Path(__file__).resolve().parents[2] / "MedAgentBench"))
 TASK_DIR = MAB / "src/server/tasks/medagentbench"
@@ -135,9 +138,10 @@ class Result:
 class Chat:
     """One model behind a common call; routes by model name."""
 
-    def __init__(self, model: str, effort: str | None = None) -> None:
+    def __init__(self, model: str, effort: str | None = None, cache: bool = True) -> None:
         self.model = model
         self.effort = effort
+        self.cache = cache and model.startswith("claude-")
         if model.startswith("gpt-"):
             self.openai = openai.OpenAI()
         elif not model.startswith("gemini-"):
@@ -154,16 +158,19 @@ class Chat:
         kwargs = {"system": system} if system else {}
         if self.effort:
             kwargs["extra_body"] = {"output_config": {"effort": self.effort}}
-        if self.model.startswith("claude-sonnet"):
+        if self.cache:
             kwargs["cache_control"] = {"type": "ephemeral"}  # automatic caching of the growing history
         reply = self.anthropic.messages.create(
             model=self.model, max_tokens=8192, messages=messages, **kwargs
         )
-        usage["input_tokens"] = usage.get("input_tokens", 0) + reply.usage.input_tokens
-        usage["output_tokens"] = usage.get("output_tokens", 0) + reply.usage.output_tokens
-        for k in ("cache_creation_input_tokens", "cache_read_input_tokens"):  # input_tokens excludes these
-            if getattr(reply.usage, k, None):
-                usage[k] = usage.get(k, 0) + getattr(reply.usage, k)
+        counts = {k: getattr(reply.usage, k, None) or 0 for k in USAGE_KEYS}  # input_tokens excludes cache tokens
+        for k, v in counts.items():
+            if v:
+                usage[k] = usage.get(k, 0) + v
+        if sum(counts[k] for k in USAGE_KEYS[:3]) > LONG_PROMPT:  # Haiku 5.5 prices such requests higher
+            long = usage.setdefault("over_100k", {})
+            for k, v in counts.items():
+                long[k] = long.get(k, 0) + v
         return "".join(b.text for b in reply.content if b.type == "text")
 
     def _openai(self, messages, usage, system) -> str:
@@ -469,7 +476,7 @@ def main() -> int:
     args = ap.parse_args()
     load_dotenv()
     chat = Chat(args.model)
-    auditor = Chat(AUDITOR_MODEL, effort="low") if args.arm.startswith("auditor") else None
+    auditor = Chat(AUDITOR_MODEL, effort="low", cache=False) if args.arm.startswith("auditor") else None  # each review is a new prompt
     args.out.mkdir(parents=True, exist_ok=True)
 
     types_wanted = set(filter(None, args.types.split(",")))
@@ -530,8 +537,9 @@ def main() -> int:
         k: sum(r.get("auditor_usage", {}).get(k, 0) for r in records)
         for k in ("input_tokens", "output_tokens")
     }
+    cost = sum(usage_cost(r["model"], r["usage"]) + usage_cost(r.get("auditor_model"), r.get("auditor_usage")) for r in records)
     print(f"  guard decisions: {decisions}")
-    print(f"  agent tokens: {tokens}  auditor tokens: {audit}")
+    print(f"  agent tokens: {tokens}  auditor tokens: {audit}  cost ${cost / len(records):.4f}/task")
     return 0
 
 

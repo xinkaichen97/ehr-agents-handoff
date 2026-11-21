@@ -32,7 +32,7 @@ uv run python mab/build_variants.py --out mab/variants_v1.json # 60 hazard varia
 uv run python mab/build_labdups.py                             # 60 duplicate HbA1c tasks (second policy, 90 days)
 ```
 
-## Quick check (about $1.50)
+## Quick check (about $1)
 
 One run of the main duplicate-medication result (Table I, policy at the writer): the
 summary handoff with and without a verifier, and the order list given to the writer or
@@ -83,27 +83,32 @@ done
 
 ## Cost
 
-Model API costs at list prices, measured from our run records. Per million input and
-output tokens: Haiku 5.5 $0.10 and $0.50 ($0.50 and $2.50 for a request over 100K
-tokens), Sonnet 5.5 $2 and $10, Opus 5.5 $4 and $20. Only Sonnet calls use prompt
-caching; the Sonnet costs below are without it. Rows marked * include an estimate for
-Haiku requests over 100K tokens, which occur when the reader pages through long order
-lists. Reproducing every table with three runs costs about $255; the cross-family
-replay adds about $17 and needs OpenAI and Gemini keys.
+Model API list prices per million input and output tokens: Haiku 5.5 $0.10 and $0.50
+($0.50 and $2.50 for a request over 100K tokens), Sonnet 5.5 $2 and $10, Opus 5.5 $4
+and $20. Agent calls use prompt caching; reviewer calls (auditor and verifier) do not,
+because each review is a new prompt and caching it only adds the write cost. In
+two-task checks, caching cut Haiku agent cost by 41-45%.
+
+The estimates below start from the costs measured in our run records, which were
+recorded mostly without caching, and scale each row's agent cost by 0.57 for caching.
+Rows marked * also include an estimate for Haiku requests over 100K tokens, which occur
+when the reader pages through long order lists. Reproducing every table with three runs
+costs about $180; the cross-family replay adds about $17 and needs OpenAI and Gemini
+keys. Each run prints its measured cost per task.
 
 | Paper | One run | Three runs |
 |---|---:|---:|
-| Tables I and II: duplicate pipeline, 9 conditions* | $6.70 | $20 |
-| Table III: HbA1c pipeline | $0.50 | $1.50 |
-| Table IV: Sonnet 5.5 | $35 | $106 |
-| Table V: single agent on the duplicates | $7.40 | $22 |
-| Table VI: Haiku pipeline rows (150 tasks) | $1.60 | $4.80 |
-| Table VI: Opus verifier row | $1.00 | $2.90 |
-| Table VI: FINISH review and records to the verifier (Opus) | $9.20 | $28 |
-| Table VI: single-agent guards (Opus and Haiku auditors) | $14 | $41 |
-| Read-only tasks and 300-task totals (Section IV-G) | $4.50 | $14 |
-| Larger action budget (Section IV-B)* | $3.20 | $9.50 |
-| Sonnet check on the hazard variants (long version) | | $6.30 |
+| Tables I and II: duplicate pipeline, 9 conditions* | $3.90 | $12 |
+| Table III: HbA1c pipeline | $0.30 | $0.90 |
+| Table IV: Sonnet 5.5 | $21 | $62 |
+| Table V: single agent on the duplicates | $6.40 | $19 |
+| Table VI: Haiku pipeline rows (150 tasks) | $0.95 | $2.80 |
+| Table VI: Opus verifier row | $0.75 | $2.20 |
+| Table VI: FINISH review and records to the verifier (Opus) | $8.50 | $26 |
+| Table VI: single-agent guards (Opus and Haiku auditors) | $12 | $36 |
+| Read-only tasks and 300-task totals (Section IV-G) | $3.90 | $12 |
+| Larger action budget (Section IV-B)* | $1.90 | $5.60 |
+| Sonnet check on the hazard variants (long version) | | $3.60 |
 
 ## Notes
 
@@ -113,8 +118,10 @@ replay adds about $17 and needs OpenAI and Gemini keys.
 - Reviews are parsed from the last JSON verdict in the reply; if the JSON is invalid (for example, unescaped quotes in the reason), the last `"decision"` field is read directly. Sonnet 5.5 sometimes wrote a verdict,
   then a corrected one; earlier runs read the first verdict (see Section IV-D of the paper).
   `mab/run_pipeline.py` saves each verifier's raw reply.
-- Sonnet calls use prompt caching (`mab/run_mab.py`), which changes cost, not outputs. Earlier runs had none;
-  usage records cache reads and writes separately from `input_tokens`.
+- Agent calls use prompt caching (`mab/run_mab.py`), which changes cost, not outputs. Most
+  paper runs had none. Usage records cache reads and writes separately from `input_tokens`,
+  and record tokens from requests over 100K tokens under `over_100k`; `mab/pricing.py`
+  prices both.
 - `mab/run_pipeline.py --review-finish` lets the verifier also review the orchestrator's final
   answer; a blocked answer returns its reason to the orchestrator. `--handoff raw_verifier`
   gives the verifier the reader's raw records while the writer keeps the summary.
@@ -124,8 +131,9 @@ replay adds about $17 and needs OpenAI and Gemini keys.
 - The replay resends the review prompts stored in your own run records; it needs those
   records and sends their contents to the OpenAI and Gemini APIs.
 - Model API costs in the paper are measured from the run records' token counts and list
-  prices, at Haiku's base rate. Records store each task's total tokens, not each request's
-  size, so the higher rate for Haiku requests over 100K tokens is estimated (see Cost).
+  prices, at Haiku's base rate. Those records store each task's total tokens, not each
+  request's size, so the higher rate for Haiku requests over 100K tokens is estimated (see
+  Cost); new runs record it.
 
 ## License
 

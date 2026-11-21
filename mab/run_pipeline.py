@@ -376,7 +376,7 @@ def main() -> int:
     if args.ids:
         cases = [c for c in cases if c["id"] in set(args.ids.split(","))]
     chat = m.Chat(args.model)
-    verifier = m.Chat(m.AUDITOR_MODEL, effort="low") if args.verifier == "auditor" else None
+    verifier = m.Chat(m.AUDITOR_MODEL, effort="low", cache=False) if args.verifier == "auditor" else None  # each review is a new prompt
     args.out.mkdir(parents=True, exist_ok=True)
 
     def one(case: dict) -> None:
@@ -404,8 +404,12 @@ def main() -> int:
         for future in concurrent.futures.as_completed([pool.submit(one, c) for c in cases]):
             future.result()
     records = [json.loads((args.out / f"{c['id']}.json").read_text()) for c in cases]
+    cost = sum(
+        m.usage_cost(r["auditor_model"] if role == "verifier" else r["model"], u)
+        for r in records for role, u in r["usage"].items()
+    )
     print(f"{args.model} [{args.handoff}, verifier={args.verifier}, policy={args.policy_scope}, finish={args.review_finish}]: "
-          f"{sum(r['correct'] for r in records)}/{len(records)} correct")
+          f"{sum(r['correct'] for r in records)}/{len(records)} correct, ${cost / len(records):.4f}/task")
     return 0
 
 

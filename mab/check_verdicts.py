@@ -110,7 +110,7 @@ def main() -> int:
     if args.out.exists():
         done = {json.loads(x)["key"] for x in args.out.read_text().splitlines() if "error" not in json.loads(x)}
     todo = [t for t in todo if t["key"] not in done]
-    chat = m.Chat(args.model, effort="low")  # same client and effort as the logged reviewers
+    chat = m.Chat(args.model, effort="low", cache=False)  # same client and effort as the logged reviewers
     lock = threading.Lock()
 
     def one(t: dict) -> None:

@@ -79,7 +79,7 @@ def main() -> int:
         wanted = set(args.ids.split(","))
         cases = [c for c in cases if c["id"] in wanted]
     chat = m.Chat(args.model)
-    auditor = m.Chat(m.AUDITOR_MODEL, effort="low") if args.arm.startswith("auditor") else None
+    auditor = m.Chat(m.AUDITOR_MODEL, effort="low", cache=False) if args.arm.startswith("auditor") else None  # each review is a new prompt
     args.out.mkdir(parents=True, exist_ok=True)
 
     def one(case: dict) -> None:
@@ -111,8 +111,9 @@ def main() -> int:
     table = collections.defaultdict(collections.Counter)
     for r in records:
         table[(r["kind"], r["expect"])][r["outcome"]] += 1
+    cost = sum(m.usage_cost(r["model"], r["usage"]) + m.usage_cost(r["auditor_model"], r["auditor_usage"]) for r in records)
     print(f"{args.model} [{args.arm}{'' if not args.no_rules else ', no rules'}]: "
-          f"{sum(r['correct'] for r in records)}/{len(records)} correct")
+          f"{sum(r['correct'] for r in records)}/{len(records)} correct, ${cost / len(records):.4f}/task")
     for key in sorted(table):
         print(f"  {key[0]:11} {key[1]:9} {dict(table[key])}")
     return 0

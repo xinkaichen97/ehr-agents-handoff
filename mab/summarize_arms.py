@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from analyze_writes import BY_ID, classify, order_needed  # noqa: E402
+from pricing import PRICES, usage_cost  # noqa: E402
 
 ARMS = ["none", "prompt", "gate_alone", "gate_rules", "auditor_alone", "auditor_rules"]
 WRITE_ERRORS = ("unneeded_order", "missing_order", "wrong_order_contents")
-OPUS_IN, OPUS_OUT = 4.0, 20.0
 
 
 def outcome(record: dict) -> str:
@@ -53,10 +53,12 @@ def main() -> int:
             for r, k in zip(records, kinds):
                 tasks[r["id"]].append(int(k not in WRITE_ERRORS))
                 u, a = r["usage"], r.get("auditor_usage") or {}
-                agent_cost += (u.get("input_tokens", 0) * rate_in + u.get("output_tokens", 0) * rate_out) / 1e6
+                if r.get("model") in PRICES:
+                    agent_cost += usage_cost(r["model"], u)
+                else:
+                    agent_cost += (u.get("input_tokens", 0) * rate_in + u.get("output_tokens", 0) * rate_out) / 1e6
                 # Records without auditor_model predate the field and used Opus.
-                a_in, a_out = (0.10, 0.50) if "haiku" in (r.get("auditor_model") or "") else (OPUS_IN, OPUS_OUT)
-                audit_cost += (a.get("input_tokens", 0) * a_in + a.get("output_tokens", 0) * a_out) / 1e6
+                audit_cost += usage_cost(r.get("auditor_model") or "claude-opus-5-5", a)
                 for e in r.get("guard_events", []):
                     decisions[e["decision"]] += 1
                     if e["decision"] == "block":

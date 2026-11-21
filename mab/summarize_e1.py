@@ -15,12 +15,18 @@ import statistics as st
 import sys
 from pathlib import Path
 
-HAIKU = (0.10, 0.50)
+sys.path.insert(0, str(Path(__file__).parent))
+from pricing import usage_cost  # noqa: E402
+
 CASES = {c["id"]: c for c in json.loads((Path(__file__).parent / "duplicates_v1.json").read_text())}
 
 
 def cost(rec: dict) -> float:
-    return sum(u.get("input_tokens", 0) * HAIKU[0] + u.get("output_tokens", 0) * HAIKU[1] for u in rec["usage"].values()) / 1e6
+    # Records from before caching have no cache tokens; the verifier may use another model.
+    return sum(
+        usage_cost((rec.get("auditor_model") or rec["model"]) if role == "verifier" else rec["model"], u)
+        for role, u in rec["usage"].items()
+    )
 
 
 def accepted(rec: dict) -> list:

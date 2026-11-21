@@ -175,7 +175,7 @@ _chats: dict[str, m.Chat] = {}
 def ask_anthropic(model: str, key: str, system: str, prompt: str) -> tuple[str, int, int]:
     # Same client, effort and max_tokens as the logged auditors (run_mab.Chat).
     if model not in _chats:
-        _chats[model] = m.Chat(model, effort="low")
+        _chats[model] = m.Chat(model, effort="low", cache=False)  # one-shot resends; nothing to reuse
     chat = _chats[model]
     usage: dict = {}
     text = chat([{"role": "user", "content": prompt}], usage, system)
