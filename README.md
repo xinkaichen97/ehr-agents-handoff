@@ -66,6 +66,9 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
 | Sonnet check on the hazard variants | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
+| Haiku's long-request rate in reported costs, estimated for runs recorded before `over_100k` | the runs above | `mab/long_prompt_cost.py`, run from `mab/runs` (for example `python3 ../long_prompt_cost.py e1/haiku55 budget16/haiku55`) |
+| Long version, Appendix B: prompts | none | `mab/appendix_prompts.py` |
+| Long version, Appendices C and D: cost by agent and results by run | `scripts/run_e1.sh`, `scripts/run_route.sh`, `scripts/run_budget16.sh` | `mab/appendix_stats.py` |
 
 Single-agent arms in Table VI (no guard, prompt rules, gate, Opus 5.5 auditor):
 

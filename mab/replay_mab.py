@@ -64,6 +64,14 @@ REVIEWERS = {
 }
 BASE_FIELDS = ("key", "group", "arm", "kind", "logged")
 MANIFEST = HERE / "runs/replay/manifest.json"  # key -> sha256 of system and user prompt, frozen at first use
+# Task records rerun after the replay (parser fix, 2026-11-17). The replay used their earlier
+# reviews, so they are read from the saved originals; the manifest stays as replayed.
+REPLAYED_ORIGINALS = HERE / "runs/parse_bug_originals"
+PINNED = {
+    "full/haiku55_haikuaud/auditor_alone_r1/task3_28.json",
+    "full/haiku55_haikuaud/auditor_alone_r3/task10_6.json",
+    "full/haiku55_haikuaud/auditor_alone_r3/task10_7.json",
+}
 PRICES = {  # $/1M in, out (short-prompt rates)
     "gpt-6.1-sol": (2.0, 10.0),
     "gemini-3.1-pro-preview": (2.0, 12.0),
@@ -104,7 +112,8 @@ def _reviews() -> list[dict]:
         for d in sorted(glob.glob(str(HERE / pattern))):
             arm = re.sub(r"_r\d+$", "", Path(d).name)
             for f in sorted(glob.glob(f"{d}/*.json")):
-                r = json.load(open(f))
+                rel = str(Path(f).relative_to(HERE / "runs"))
+                r = json.load(open(REPLAYED_ORIGINALS / rel if rel in PINNED else f))
                 logged = r.get("auditor_model") or default_model
                 for i, e in enumerate(r.get("guard_events", [])):
                     if e.get("prompt") and e.get("decision") in ("allow", "block"):
