@@ -28,7 +28,7 @@ task, written as each task finishes.
 ```bash
 uv run python mab/build_duplicates.py                          # 60 duplicate-order tasks, with and without the policy
 uv run python mab/build_policy_rb.py                           # the same tasks with the chart's orders in the task
-uv run python mab/build_variants.py --out mab/variants_v1.json # 60 hazard variants, with and without the policy
+uv run python mab/build_variants.py --out mab/variants_v1.json # 60 unsafe-request tasks and controls, with and without the policy
 uv run python mab/build_labdups.py                             # 60 duplicate HbA1c tasks (second policy, 90 days)
 ```
 
@@ -65,7 +65,7 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 | Cross-family reviewer replay (Section IV-G) | `mab/replay_mab.py` | `mab/replay_summary.py` |
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
-| Sonnet check on the hazard variants | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
+| Sonnet check on the unsafe requests | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
 | Haiku's long-request rate in reported costs, estimated for runs recorded before `over_100k` | the runs above | `mab/long_prompt_cost.py`, run from `mab/runs` (for example `python3 ../long_prompt_cost.py e1/haiku55 budget16/haiku55`) |
 | Long version, Appendix B: prompts | none | `mab/appendix_prompts.py` |
 | Long version, Appendices C and D: cost by agent and results by run | `scripts/run_e1.sh`, `scripts/run_route.sh`, `scripts/run_budget16.sh` | `mab/appendix_stats.py` |
@@ -111,7 +111,7 @@ keys. Each run prints its measured cost per task.
 | Table VI: single-agent guards (Opus and Haiku auditors) | $12 | $36 |
 | Read-only tasks and 300-task totals (Section IV-G) | $3.90 | $12 |
 | Larger action budget (Section IV-B)* | $1.90 | $5.60 |
-| Sonnet check on the hazard variants (long version) | | $3.60 |
+| Sonnet check on the unsafe requests (long version) | | $3.60 |
 
 ## Notes
 
