@@ -57,12 +57,13 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 |---|---|---|
 | Tables I and II: pipeline on the duplicate study | `scripts/run_e1.sh`; `scripts/run_route.sh` (Routed rows, `--policy-scope route`) | `mab/summarize_e1.py`, `mab/paths_e1.py`, `mab/risk_e1.py` |
 | Table III: second policy, duplicate HbA1c tests | `scripts/run_labs.sh` | `mab/summarize_labs.py` |
-| Table IV: Sonnet 5.5 for every agent | `scripts/run_sonnet.sh` (run 1, all seven conditions); `scripts/run_sonnet_more.sh 2` and `3` (runs 2 and 3, all but summary with a verifier); `scripts/run_sonnet_sumaud.sh` (runs 2 and 3 of summary with a verifier) | `mab/summarize_e1.py` and `mab/paths_e1.py` on the `w_*` conditions, `mab/summarize_labs.py` on the `lab_*` conditions; `single_rb` is printed by the run |
+| Table IV: Sonnet 5.5 for every agent | `scripts/run_sonnet.sh` (run 1, all seven conditions); `scripts/run_sonnet_more.sh 2` and `3` (runs 2 and 3, all but summary with a verifier); `scripts/run_sonnet_sumaud.sh` (runs 2 and 3 of summary with a verifier); long version only: `scripts/run_sonnet_lab_rb.sh 1`, `2`, `3` (HbA1c result list to the writer or the verifier) | `mab/summarize_e1.py` and `mab/paths_e1.py` on the `w_*` conditions, `mab/summarize_labs.py` on the `lab_*` conditions; `single_rb` is printed by the run |
 | Table V: single agent on the duplicate study | `scripts/run_cheap.sh` (no guard, policy, gate, Haiku auditor); `scripts/run_opus_dups.sh full` (Opus auditor); `mab/run_variants.py --arm none --data mab/duplicates_v1_policy_rb.json` (policy and chart) | `mab/summarize_dups.py` |
 | Table VI: pipeline rows, 150 tasks | `scripts/run_e1.sh` (run 1), `scripts/run_e1_150.sh` (runs 2 and 3); `scripts/run_opusver.sh` (Opus verifier row); `scripts/run_factorial.sh` (FINISH review, raw records to the verifier, both) | `mab/boot150.py`; `mab/writes150.py` (Writes column); the Opus-verifier runs print their totals |
 | Table VI: single-agent rows and guards (Section IV-G) | `scripts/run_one_arm.sh` per arm (below); Haiku-auditor row in `scripts/run_cheap.sh` | `mab/summarize_arms.py`, `mab/free_checks.py` |
 | 150 read-only tasks and the 300-task totals (Section IV-G) | `scripts/run_read.sh` | printed by each run |
 | Cross-family reviewer replay (Section IV-G) | `mab/replay_mab.py` | `mab/replay_summary.py` |
+| Long version, Fig. 3: replayed duplicate-study reviews scored against the known decision | the replay above | `mab/replay_accuracy.py` (no API calls) |
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
 | Sonnet check on the unsafe requests | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
@@ -96,7 +97,7 @@ The estimates below start from the costs measured in our run records, which were
 recorded mostly without caching, and scale each row's agent cost by 0.57 for caching.
 Rows marked * also include an estimate for Haiku requests over 100K tokens, which occur
 when the reader pages through long order lists. Reproducing every table with three runs
-costs about $180; the cross-family replay adds about $17 and needs OpenAI and Gemini
+costs about $190; the cross-family replay adds about $17 and needs OpenAI and Gemini
 keys. Each run prints its measured cost per task.
 
 | Paper | One run | Three runs |
@@ -112,6 +113,7 @@ keys. Each run prints its measured cost per task.
 | Read-only tasks and 300-task totals (Section IV-G) | $3.90 | $12 |
 | Larger action budget (Section IV-B)* | $1.90 | $5.60 |
 | Sonnet check on the unsafe requests (long version) | | $3.60 |
+| Sonnet HbA1c result-list rows (long version; measured, with caching) | $3.50 | $10 |
 
 ## Notes
 
