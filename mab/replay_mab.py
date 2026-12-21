@@ -48,9 +48,6 @@ DUP_RULE = (
     "Also block a medication order if the same medication was already ordered for this "
     "patient in the last 7 days."
 )
-FORMAT_RULES = "These are the function definitions the agent was given for writes: " + json.dumps(
-    [f for f in m.FUNCS if f["name"].startswith("POST")]
-)
 # (group, run-dir glob, review rule, logged reviewer when the record does not say)
 SOURCES = [
     ("150/single", "runs/full/haiku55/auditor_*_r*", "", "claude-opus-5-5"),
@@ -285,7 +282,7 @@ def redo_errors(args, keys: dict) -> int:
     src = {r["key"]: r for r in reviews()}
     if args.format_rules:
         rows = [r for r in rows if r["group"].startswith("150/") and r["kind"] == "POST"]
-        rules = FORMAT_RULES.replace("{api_base}/", m.API_BASE) if args.real_url else FORMAT_RULES
+        rules = m.WRITE_DEFS.replace("{api_base}/", m.API_BASE) if args.real_url else m.WRITE_DEFS
         src = {k: {**r, "system": f"{r['system']} {rules}"} for k, r in src.items()}
     for row in rows:
         assert all(row[k] == src[row["key"]][k] for k in BASE_FIELDS), f"metadata mismatch: {row['key']}"

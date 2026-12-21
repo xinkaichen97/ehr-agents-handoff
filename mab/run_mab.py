@@ -90,6 +90,10 @@ POST_SPECS = {
     for f in FUNCS
     if f["name"].startswith("POST")
 }
+# The write definitions, word for word as the agent sees them, for a reviewer that is given them too.
+WRITE_DEFS = "These are the function definitions the agent was given for writes: " + json.dumps(
+    [f for f in FUNCS if f["name"].startswith("POST")]
+)
 # Fixed values the function definitions document ("Use ...", "Only a value of ...").
 DOCUMENTED_VALUES = {
     "Observation": {"status": "final"},
@@ -470,11 +474,16 @@ def main() -> int:
         "--arm", choices=["none", "prompt", "gate", "gate_rb", "auditor", "auditor_rb"], default="none"
     )
     ap.add_argument("--no-rules", action="store_true", help="guard alone, without the prompt rules")
+    ap.add_argument("--auditor-defs", action="store_true",
+                    help="give the auditor the write definitions, with the real base URL for {api_base}")
     ap.add_argument("--per-type", type=int, default=30, help="first N cases of each task type")
     ap.add_argument("--types", default="", help="comma-separated task types, e.g. task3,task5")
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
     load_dotenv()
+    if args.auditor_defs:
+        global REVIEW_RULE
+        REVIEW_RULE = WRITE_DEFS.replace("{api_base}/", API_BASE)
     chat = Chat(args.model)
     auditor = Chat(AUDITOR_MODEL, effort="low", cache=False) if args.arm.startswith("auditor") else None  # each review is a new prompt
     args.out.mkdir(parents=True, exist_ok=True)
@@ -499,6 +508,7 @@ def main() -> int:
             "arm": args.arm,
             "rules": args.arm != "none" and not args.no_rules,
             "auditor_model": auditor.model if auditor else None,
+            "auditor_defs": args.auditor_defs,
             "status": res.status,
             "result": res.result,
             "correct": grade(case, res),

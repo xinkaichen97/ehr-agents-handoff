@@ -65,6 +65,7 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 | Cross-family reviewer replay (Section IV-G) | `mab/replay_mab.py` | `mab/replay_summary.py` |
 | Long version, Fig. 3: replayed duplicate-study reviews scored against the known decision | the replay above | `mab/replay_accuracy.py` (no API calls) |
 | Long version, Table XII: replayed benchmark reviews by type of write | the replay above; last six rows: `mab/replay_mab.py --format-rules` (usage in the script; about $9.40), and `--real-url` for the variant in the text ($0.65) | `mab/replay_accuracy.py --bench` (no API calls; needs the FHIR server) |
+| Long version, Section IV-J: Haiku auditor with the write definitions, end to end | `scripts/run_auditor_defs.sh 1`, `2`, `3` and `control 1`, `2`, `3` | `mab/summarize_defs.py` (needs the runs of Table IX and the FHIR server) |
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
 | Sonnet check on the unsafe requests | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
@@ -115,6 +116,7 @@ format-rules replays of Table XII, and needs OpenAI and Gemini keys. Each run pr
 | Larger action budget (Section IV-B)* | $1.90 | $5.60 |
 | Sonnet check on the unsafe requests (long version) | | $3.60 |
 | Sonnet HbA1c result-list rows (long version; measured, with caching) | $3.50 | $10 |
+| Haiku auditor with and without the write definitions (long version; measured, with caching) | $0.70 | $2.10 |
 
 ## Notes
 
