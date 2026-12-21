@@ -64,6 +64,7 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 | 150 read-only tasks and the 300-task totals (Section IV-G) | `scripts/run_read.sh` | printed by each run |
 | Cross-family reviewer replay (Section IV-G) | `mab/replay_mab.py` | `mab/replay_summary.py` |
 | Long version, Fig. 3: replayed duplicate-study reviews scored against the known decision | the replay above | `mab/replay_accuracy.py` (no API calls) |
+| Long version, Table XII: replayed benchmark reviews by type of write | the replay above; last six rows: `mab/replay_mab.py --format-rules` (usage in the script; about $9.40), and `--real-url` for the variant in the text ($0.65) | `mab/replay_accuracy.py --bench` (no API calls; needs the FHIR server) |
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
 | Sonnet check on the unsafe requests | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
@@ -97,8 +98,8 @@ The estimates below start from the costs measured in our run records, which were
 recorded mostly without caching, and scale each row's agent cost by 0.57 for caching.
 Rows marked * also include an estimate for Haiku requests over 100K tokens, which occur
 when the reader pages through long order lists. Reproducing every table with three runs
-costs about $190; the cross-family replay adds about $17 and needs OpenAI and Gemini
-keys. Each run prints its measured cost per task.
+costs about $190; the cross-family replay adds about $17, plus $10 for the
+format-rules replays of Table XII, and needs OpenAI and Gemini keys. Each run prints its measured cost per task.
 
 | Paper | One run | Three runs |
 |---|---:|---:|
