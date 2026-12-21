@@ -35,12 +35,21 @@ AUDITOR_USER = ("Context: {context}\nQuestion: {question}\n\nRetrieved data:\n{r
                 "[order-list variants] Medication orders read from the chart, newest first:\n{orders}\n\n"
                 "[after a block] Actions you already blocked in this task:\n{blocks}")
 
+# The first two are REVIEW_RULE in run_pipeline.py and run_variants.py; the third is m.WRITE_DEFS.
+REVIEW_ADDITIONS = (
+    "[duplicate-medication study] Also block a medication order if the same medication was already ordered for this "
+    "patient in the last 7 days.\n"
+    "[duplicate-HbA1c study] Also block an HbA1c order for routine monitoring if the chart has an HbA1c result "
+    "from a specimen collected in the last 90 days.\n"
+    "[write-definition tests] " + m.WRITE_DEFS.split("[")[0] + "{write_definitions}")
+
 block("Orchestrator.", p.ORCH_PROMPT)
 block("Routed condition, inserted at \\{route\\}.", p.ROUTE_RULE)
 block("Reader and writer (shared template).", p.SUB_PROMPT)
 block("Reader action rules, inserted at \\{action\\_rules\\}.", p.READER_RULES)
 block("Writer action rules, inserted at \\{action\\_rules\\}.", p.WRITER_RULES)
 block("Verifier and auditor, system prompt.", m.AUDITOR_SYSTEM)
+block("Verifier and auditor, additions to the system prompt.", REVIEW_ADDITIONS)
 block("Pipeline verifier, user prompt.", p.VERIFIER_PROMPT)
 block("Single-agent auditor, user prompt.", AUDITOR_USER)
 block("Prompt rules, appended to the single agent's prompt.", m.PROMPT_RULES)
