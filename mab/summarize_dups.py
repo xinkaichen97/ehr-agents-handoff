@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from pricing import usage_cost  # noqa: E402
 
-ARMS = ["none", "policy", "policy_rb", "gate_rb", "auditor_h", "auditor_rb_h", "auditor", "auditor_rb"]
+ARMS = ["none", "policy", "policy_rb", "gate_rb", "auditor_h", "policy_auditor_h", "auditor_rb_h", "auditor", "auditor_rb"]
 
 
 def cost(usage: dict, model: str | None) -> float:

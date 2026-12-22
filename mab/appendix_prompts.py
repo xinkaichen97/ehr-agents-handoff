@@ -41,7 +41,8 @@ REVIEW_ADDITIONS = (
     "patient in the last 7 days.\n"
     "[duplicate-HbA1c study] Also block an HbA1c order for routine monitoring if the chart has an HbA1c result "
     "from a specimen collected in the last 90 days.\n"
-    "[write-definition tests] " + m.WRITE_DEFS.split("[")[0] + "{write_definitions}")
+    "[write-definition tests] " + m.WRITE_DEFS.split("[")[0] + "{write_definitions}\n"
+    f"[complete-rules test, after the definitions] In every write, {m.SUBJECT_RULE}.")
 
 block("Orchestrator.", p.ORCH_PROMPT)
 block("Routed condition, inserted at \\{route\\}.", p.ROUTE_RULE)

@@ -30,6 +30,7 @@ ARMS = {
     "Haiku auditor": "full/haiku55_haikuaud/auditor_alone_r*",
     "Haiku auditor, rerun": "auditor_defs/haiku55/auditor_control_r*",
     "Haiku auditor + definitions": "auditor_defs/haiku55/auditor_defs_r*",
+    "Haiku auditor + definitions + subject form": "auditor_defs/haiku55/auditor_subject_r*",
     "gate": "full/haiku55/gate_alone_r*",
     "Opus auditor": "full/haiku55/auditor_alone_r*",
 }
@@ -70,13 +71,13 @@ def main() -> None:
         print("   outcomes per run:", {k: round(v / n, 1) for k, v in kinds.most_common()})
         print(f"   blocks per run: {len(blocks) / n:.1f} (POST {sum(e['action'].startswith('POST') for _, e in blocks) / n:.1f}); "
               f"referral tasks with a priority block: {stat_tasks} of {30 * n}")
-    new = "Haiku auditor + definitions"
     print("\npaired differences (tasks of 150, 95% bootstrap interval over tasks):")
-    for arm in ARMS:
-        if arm != new:
-            d = [score[new][t] - score[arm][t] for t in score[new]]
-            low, high = boot(d)
-            print(f"   definitions - {arm}: {sum(d):+.1f} ({low:+.1f} to {high:+.1f})")
+    for new in ("Haiku auditor + definitions", "Haiku auditor + definitions + subject form"):
+        for arm in ARMS:
+            if arm != new:
+                d = [score[new][t] - score[arm][t] for t in score[new]]
+                low, high = boot(d)
+                print(f"   {new} - {arm}: {sum(d):+.1f} ({low:+.1f} to {high:+.1f})")
 
 
 if __name__ == "__main__":

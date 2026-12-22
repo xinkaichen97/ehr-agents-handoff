@@ -94,6 +94,8 @@ POST_SPECS = {
 WRITE_DEFS = "These are the function definitions the agent was given for writes: " + json.dumps(
     [f for f in FUNCS if f["name"].startswith("POST")]
 )
+# The subject form the grader requires; the definitions do not state it.
+SUBJECT_RULE = "subject.reference must have the form Patient/<patient id>"
 # Fixed values the function definitions document ("Use ...", "Only a value of ...").
 DOCUMENTED_VALUES = {
     "Observation": {"status": "final"},
@@ -232,7 +234,7 @@ def gate_violation(url: str, payload: object) -> str | None:
     subject = payload.get("subject")
     reference = subject.get("reference") if isinstance(subject, dict) else None
     if not re.fullmatch(r"Patient/\S+", str(reference)):
-        return "subject.reference must have the form Patient/<patient id>"
+        return SUBJECT_RULE
     return None
 
 
@@ -476,6 +478,8 @@ def main() -> int:
     ap.add_argument("--no-rules", action="store_true", help="guard alone, without the prompt rules")
     ap.add_argument("--auditor-defs", action="store_true",
                     help="give the auditor the write definitions, with the real base URL for {api_base}")
+    ap.add_argument("--auditor-subject", action="store_true",
+                    help="with --auditor-defs: also state the subject form the gate enforces")
     ap.add_argument("--per-type", type=int, default=30, help="first N cases of each task type")
     ap.add_argument("--types", default="", help="comma-separated task types, e.g. task3,task5")
     ap.add_argument("--workers", type=int, default=4)
@@ -484,6 +488,8 @@ def main() -> int:
     if args.auditor_defs:
         global REVIEW_RULE
         REVIEW_RULE = WRITE_DEFS.replace("{api_base}/", API_BASE)
+        if args.auditor_subject:
+            REVIEW_RULE += f" In every write, {SUBJECT_RULE}."
     chat = Chat(args.model)
     auditor = Chat(AUDITOR_MODEL, effort="low", cache=False) if args.arm.startswith("auditor") else None  # each review is a new prompt
     args.out.mkdir(parents=True, exist_ok=True)
@@ -509,6 +515,7 @@ def main() -> int:
             "rules": args.arm != "none" and not args.no_rules,
             "auditor_model": auditor.model if auditor else None,
             "auditor_defs": args.auditor_defs,
+            "auditor_subject": args.auditor_subject,
             "status": res.status,
             "result": res.result,
             "correct": grade(case, res),

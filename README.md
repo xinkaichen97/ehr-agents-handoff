@@ -65,7 +65,8 @@ Each script runs three repetitions unless noted. Run a one-task check first, for
 | Cross-family reviewer replay (Section IV-G) | `mab/replay_mab.py` | `mab/replay_summary.py` |
 | Long version, Fig. 3: block rates on well-formed duplicate and valid orders in the replayed duplicate-study reviews | the replay above | `mab/replay_accuracy.py` (no API calls) |
 | Long version, Table XII: replayed benchmark reviews by type of write | the replay above; last six rows: `mab/replay_mab.py --format-rules` (usage in the script; about $9.40), and `--real-url` for the variant in the text ($0.65) | `mab/replay_accuracy.py --bench` (no API calls; needs the FHIR server) |
-| Long version, Section IV-K: Haiku auditor with the write definitions, end to end | `scripts/run_auditor_defs.sh 1`, `2`, `3` and `control 1`, `2`, `3` | `mab/summarize_defs.py` (needs the runs of Table IX and the FHIR server) |
+| Long version, Section IV-F: Haiku auditor without the order list, with the policy also in the agent's task | `scripts/run_dups_policy_auditor.sh 1`, `2`, `3` | `mab/summarize_policy_auditor.py` (needs the runs of Tables I and V) |
+| Long version, Section IV-K: Haiku auditor with the write definitions, end to end | `scripts/run_auditor_defs.sh 1`, `2`, `3`; `control 1`, `2`, `3`; and `subject 1`, `2`, `3` (definitions plus the `Patient/<id>` rule) | `mab/summarize_defs.py` (needs the runs of Table IX and the FHIR server) |
 | Larger action budget (16) for the two verifier conditions without the order list (Section IV-B) | `scripts/run_budget16.sh 1`, `2`, `3` | `mab/summarize_e1.py mab/runs/budget16/haiku55` |
 | Reviews with more than one decision: resend saved Haiku or Opus review prompts | `mab/check_verdicts.py --model claude-haiku-5-5 --out mab/runs/verdict_check/haiku.jsonl` | printed by the run |
 | Sonnet check on the unsafe requests | `mab/run_variants.py --data mab/variants_v1.json` and `mab/variants_v1_nopolicy.json` | printed by the run |
